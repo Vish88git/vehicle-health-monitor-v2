@@ -24,25 +24,29 @@ body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   min-height: 100vh;
+  font-size: 16px;
 }
 
 /* ── Header ── */
 header {
   background-color: var(--bg-secondary);
   border-bottom: 1px solid var(--border);
-  padding: 20px 32px;
+  padding: 160px 32px;
 }
 
 header h1 {
-  font-size: 1.6rem;
+  font-size: 3.2rem;
   font-weight: 700;
   color: var(--accent);
+  letter-spacing: 0.02em;
 }
 
 header p {
-  font-size: 0.85rem;
+  font-size: 1.75rem;
   color: var(--text-secondary);
-  margin-top: 4px;
+  margin-top: 6px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 /* ── Nav Tabs ── */
@@ -58,7 +62,7 @@ nav {
   border: none;
   color: var(--text-secondary);
   padding: 16px 24px;
-  font-size: 0.95rem;
+  font-size: 1.5rem;
   cursor: pointer;
   border-bottom: 3px solid transparent;
   transition: all 0.2s ease;
@@ -76,8 +80,7 @@ nav {
 /* ── Main Content ── */
 main {
   padding: 32px;
-  max-width: 1200px;
-  margin: 0 auto;
+  max-width: 100%;
 }
 
 /* ── Tab Switching ── */
@@ -106,7 +109,7 @@ main {
 }
 
 .gauge-label {
-  font-size: 0.8rem;
+  font-size: 1rem;
   color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -114,7 +117,7 @@ main {
 }
 
 .gauge-value {
-  font-size: 1.8rem;
+  font-size: 2.4rem;
   font-weight: 700;
   color: var(--accent);
   margin-top: 12px;
@@ -200,19 +203,19 @@ main {
 }
 
 .fault-system {
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 
 .fault-description {
-  font-size: 0.95rem;
+  font-size: 1.2rem;
   color: var(--text-primary);
 }
 
 .fault-action {
-  font-size: 0.8rem;
+  font-size: 1rem;
   color: var(--text-secondary);
   margin-top: 4px;
 }
@@ -714,7 +717,7 @@ input:checked + .toggle-slider:before {
 }
 
 .card-header h3 {
-  font-size: 1rem;
+  font-size: 1.5rem;
   color: var(--text-primary);
 }
 
@@ -742,7 +745,7 @@ input:checked + .toggle-slider:before {
 
 .stream-log {
   font-family: monospace;
-  font-size: 0.8rem;
+  font-size: 1.4rem;
   height: 180px;
   overflow-y: auto;
   display: flex;
@@ -791,12 +794,12 @@ input:checked + .toggle-slider:before {
 }
 
 .profile-label {
-  font-size: 0.8rem;
+  font-size: 1.2rem;
   color: var(--text-secondary);
 }
 
 .profile-value {
-  font-size: 0.85rem;
+  font-size: 1.2rem;
   color: var(--text-primary);
   font-weight: 600;
 }
@@ -892,27 +895,37 @@ input:checked + .toggle-slider:before {
 header {
   background-color: var(--bg-secondary);
   border-bottom: 1px solid var(--border);
-  padding: 20px 32px;
+  padding: 16px 32px;
 }
 
 .header-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
+  gap: 24px;
+}
+
+.header-logo {
+  flex-shrink: 0;
+}
+
+.header-logo img {
+  height: 80px;
+  width: auto;
+  display: block;
+}
+
+.header-title {
+  flex: 1;
+  text-align: left;
 }
 
 header h1 {
-  font-size: 1.6rem;
+  font-size: 3.2rem;
   font-weight: 700;
   color: var(--accent);
-}
-
-header p {
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  margin-top: 4px;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
 }
 
 /* ── Vehicle Selector ── */
@@ -954,13 +967,13 @@ header p {
 }
 
 .vehicle-name {
-  font-size: 0.85rem;
+  font-size: 1.2rem;
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .vehicle-plate {
-  font-size: 0.72rem;
+  font-size: 1rem;
   color: var(--text-secondary);
   font-family: monospace;
 }
@@ -985,4 +998,86 @@ header p {
 
 .scan-btn:hover {
   opacity: 0.85;
+}
+
+/* ── Login Modal ── */
+.login-box {
+  border-color: var(--accent);
+  max-width: 420px;
+}
+
+.login-header {
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.login-icon {
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+}
+
+.login-header h2 {
+  color: var(--accent);
+  font-size: 1.3rem;
+  margin-bottom: 6px;
+}
+
+.login-header p {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.login-vehicle-select {
+  margin-bottom: 16px;
+}
+
+.login-vehicle-select label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.login-vehicles {
+  display: flex;
+  gap: 10px;
+}
+
+.login-vehicle-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  transition: all 0.2s ease;
+}
+
+.login-vehicle-card:hover {
+  border-color: var(--accent);
+}
+
+.login-vehicle-card.active {
+  border-color: var(--accent);
+  background-color: rgba(0, 212, 255, 0.08);
+  color: var(--text-primary);
+}
+
+.login-btn {
+  width: 100%;
+  margin-top: 8px;
+  margin-bottom: 12px;
+}
+
+.login-hint {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
 }

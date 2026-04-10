@@ -149,6 +149,50 @@ tabButtons.forEach((button) => {
   });
 });
 
+// ── Login Modal ──
+const loginModal = document.getElementById("login-modal");
+const loginBtn = document.getElementById("login-btn");
+const loginVehicleCards = document.querySelectorAll(".login-vehicle-card");
+
+let selectedLoginVehicle = "ice";
+
+loginVehicleCards.forEach((card) => {
+  card.addEventListener("click", () => {
+    loginVehicleCards.forEach((c) => c.classList.remove("active"));
+    card.classList.add("active");
+    selectedLoginVehicle = card.getAttribute("data-login-vehicle");
+  });
+});
+
+loginBtn.addEventListener("click", () => {
+  const email = document.getElementById("login-email").value.trim();
+  const password = document.getElementById("login-password").value.trim();
+
+  if (!email || !password) {
+    alert("Please enter your email and password.");
+    return;
+  }
+
+  loginModal.classList.remove("active");
+
+  currentVehicle = selectedLoginVehicle;
+  vehicleButtons.forEach((b) => {
+    b.classList.remove("active");
+    if (b.getAttribute("data-vehicle") === selectedLoginVehicle) {
+      b.classList.add("active");
+    }
+  });
+
+  if (selectedLoginVehicle === "bev") {
+    document.getElementById("ice-gauges").style.display = "none";
+    document.getElementById("bev-gauges").style.display = "grid";
+    dtcDatabase = bevDTCDatabase;
+  }
+
+  updateDashboard();
+  renderFaults();
+});
+
 // ── Gauge Configuration ──
 const gaugeConfig = (color) => ({
   type: "doughnut",
@@ -703,17 +747,22 @@ function getTimestamp() {
 }
 
 function generateStreamEntry() {
-  const telemetry = generateTelemetry();
   const entry = document.createElement("div");
   entry.classList.add("stream-entry");
+
+  let dataString;
+  if (currentVehicle === "ice") {
+    const t = generateICETelemetry();
+    dataString = `RPM:${t.rpm} SPD:${t.speed}km/h TMP:${t.temp}°C AFR:${t.afr}λ FUEL:${t.fuel}%`;
+  } else {
+    const t = generateBEVTelemetry();
+    dataString = `SOC:${t.soc}% SOH:${t.soh}% SPD:${t.bevSpeed}km/h TRQ:${t.torque}Nm HV:${t.hv}V`;
+  }
+
   entry.innerHTML = `
     <span class="stream-time">${getTimestamp()}</span>
     <span class="stream-id">VH-KA-2024-00847</span>
-    <span class="stream-data">
-      RPM:${telemetry.rpm} SPD:${telemetry.speed}km/h 
-      TMP:${telemetry.temp}°C BAT:${telemetry.batt}V 
-      LOD:${telemetry.load}%
-    </span>
+    <span class="stream-data">${dataString}</span>
   `;
   streamLog.insertBefore(entry, streamLog.firstChild);
 
@@ -796,3 +845,88 @@ function renderFaults() {
   document.getElementById("count-medium").textContent = `${medium} Medium`;
   document.getElementById("count-low").textContent = `${low} Low`;
 }
+
+// ── Store & Forward — Local Fault Log ──
+function logFaultToLocal(fault) {
+  const timestamp = new Date().toISOString();
+  const telemetry = generateTelemetry();
+  const snapshot = {
+    timestamp,
+    vehicle:
+      currentVehicle === "ice"
+        ? "Nexon Petrol KA-01-AB-1234"
+        : "Nexon EV Max KA-01-CD-5678",
+    fault: {
+      code: fault.code,
+      system: fault.system,
+      description: fault.description,
+      severity: fault.severity,
+    },
+    freezeFrame: telemetry,
+    synced: false,
+  };
+
+  const existing = JSON.parse(localStorage.getItem("faultLog") || "[]");
+  existing.unshift(snapshot);
+  localStorage.setItem("faultLog", JSON.stringify(existing.slice(0, 50)));
+  renderFaultLog();
+}
+
+function renderFaultLog() {
+  const faultLog = document.getElementById("fault-log");
+  const logs = JSON.parse(localStorage.getItem("faultLog") || "[]");
+
+  if (logs.length === 0) {
+    faultLog.innerHTML = `<p style="color:var(--text-secondary); padding:8px;">No fault events logged yet. Run a diagnostic scan to capture fault data.</p>`;
+    return;
+  }
+
+  faultLog.innerHTML = "";
+  logs.forEach((log) => {
+    const entry = document.createElement("div");
+    entry.classList.add("stream-entry");
+    entry.style.marginBottom = "4px";
+    entry.innerHTML = `
+      <span class="stream-time">${new Date(log.timestamp).toLocaleTimeString()}</span>
+      <span class="stream-id">${log.fault.code}</span>
+      <span class="stream-data" style="color:${log.synced ? "var(--accent-ok)" : "var(--accent-warn)"}">
+        ${log.fault.description} | S${log.fault.severity} | ${log.synced ? "✅ Synced" : "⏳ Pending sync"}
+      </span>
+    `;
+    faultLog.appendChild(entry);
+  });
+}
+
+document.getElementById("sync-now-btn").addEventListener("click", () => {
+  const logs = JSON.parse(localStorage.getItem("faultLog") || "[]");
+  if (logs.length === 0) {
+    alert("No fault data to sync.");
+    return;
+  }
+
+  const unsynced = logs.filter((l) => !l.synced);
+  if (unsynced.length === 0) {
+    alert("All fault data already synced to OEM cloud.");
+    return;
+  }
+
+  const updated = logs.map((l) => ({ ...l, synced: true }));
+  localStorage.setItem("faultLog", JSON.stringify(updated));
+
+  const now = new Date().toLocaleString();
+  document.getElementById("last-synced").textContent = `Last synced: ${now}`;
+  renderFaultLog();
+
+  alert(
+    `✅ ${unsynced.length} fault event(s) successfully transmitted to OEM cloud.`,
+  );
+});
+
+// ── Hook fault logging into scan button ──
+const originalScanBtn = document.getElementById("scan-btn");
+originalScanBtn.addEventListener("click", () => {
+  const criticalFaults = dtcDatabase.filter((f) => f.severity >= 7);
+  criticalFaults.forEach((fault) => logFaultToLocal(fault));
+});
+
+renderFaultLog();

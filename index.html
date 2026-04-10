@@ -15,8 +15,11 @@
   <body>
     <header>
       <div class="header-top">
+        <div class="header-logo">
+          <img src="assets/car.png" alt="Vehicle Health Monitor Logo" />
+        </div>
         <div class="header-title">
-          <h1>🚗 Vehicle Health Monitor</h1>
+          <h1>Vehicle Health Monitor</h1>
           <p>Simulated OBD-II Diagnostics Dashboard</p>
         </div>
         <div class="vehicle-selector">
@@ -279,6 +282,21 @@
             <div class="stream-log" id="stream-log"></div>
           </div>
 
+          <div class="telemetry-card" style="grid-column: 1 / -1">
+            <div class="card-header">
+              <h3>💾 Local Fault Log — Store & Forward</h3>
+              <div style="display: flex; gap: 12px; align-items: center">
+                <span class="profile-label" id="last-synced"
+                  >Last synced: Never</span
+                >
+                <button class="scan-btn" id="sync-now-btn">
+                  ☁️ Sync to OEM Cloud
+                </button>
+              </div>
+            </div>
+            <div class="stream-log" id="fault-log" style="height: 200px"></div>
+          </div>
+
           <div class="telemetry-card">
             <div class="card-header">
               <h3>🚗 Vehicle Profile</h3>
@@ -381,6 +399,51 @@
         </div>
       </section>
     </main>
+
+    <div class="modal-overlay active" id="login-modal">
+      <div class="modal-box login-box">
+        <div class="login-header">
+          <div class="login-icon">🚗</div>
+          <h2>Vehicle Health Monitor</h2>
+          <p>Sign in to access your vehicle diagnostics</p>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input
+            type="email"
+            id="login-email"
+            placeholder="driver@example.com"
+          />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" />
+        </div>
+        <div class="login-vehicle-select">
+          <label>Select Vehicle</label>
+          <div class="login-vehicles">
+            <div class="login-vehicle-card active" data-login-vehicle="ice">
+              <span>⛽</span>
+              <span>Nexon Petrol</span>
+              <span class="vehicle-plate">KA-01-AB-1234</span>
+            </div>
+            <div class="login-vehicle-card" data-login-vehicle="bev">
+              <span>⚡</span>
+              <span>Nexon EV Max</span>
+              <span class="vehicle-plate">KA-01-CD-5678</span>
+            </div>
+          </div>
+        </div>
+        <button
+          class="modal-btn-primary login-btn"
+          id="login-btn"
+          style="background-color: var(--accent); color: #000"
+        >
+          Sign In
+        </button>
+        <p class="login-hint">Enter any credentials to continue</p>
+      </div>
+    </div>
 
     <div class="modal-overlay" id="critical-modal">
       <div class="modal-box">
