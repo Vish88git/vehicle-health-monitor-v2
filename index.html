@@ -21,9 +21,39 @@
 
     <main>
       <section id="dashboard" class="tab-content active">
-        <h2>Live Vehicle Data</h2>
-        <p>Gauges coming soon...</p>
+        <div class="gauge-grid">
+          <div class="gauge-card">
+            <div class="gauge-label">Engine RPM</div>
+            <canvas id="gauge-rpm"></canvas>
+            <div class="gauge-value" id="val-rpm">0 <span>rpm</span></div>
+          </div>
+
+          <div class="gauge-card">
+            <div class="gauge-label">Vehicle Speed</div>
+            <canvas id="gauge-speed"></canvas>
+            <div class="gauge-value" id="val-speed">0 <span>km/h</span></div>
+          </div>
+
+          <div class="gauge-card">
+            <div class="gauge-label">Engine Temperature</div>
+            <canvas id="gauge-temp"></canvas>
+            <div class="gauge-value" id="val-temp">0 <span>°C</span></div>
+          </div>
+
+          <div class="gauge-card">
+            <div class="gauge-label">Battery Voltage</div>
+            <canvas id="gauge-batt"></canvas>
+            <div class="gauge-value" id="val-batt">0.0 <span>V</span></div>
+          </div>
+
+          <div class="gauge-card">
+            <div class="gauge-label">Engine Load</div>
+            <canvas id="gauge-load"></canvas>
+            <div class="gauge-value" id="val-load">0 <span>%</span></div>
+          </div>
+        </div>
       </section>
+      >
 
       <section id="faults" class="tab-content">
         <h2>Active Fault Codes</h2>
