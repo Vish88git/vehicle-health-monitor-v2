@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vehicle Health Monitor</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>🚗 Vehicle Health Monitor</h1>
+      <p>Simulated OBD-II Diagnostics Dashboard</p>
+    </header>
+
+    <nav>
+      <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+      <button class="tab-btn" data-tab="faults">Fault Codes</button>
+      <button class="tab-btn" data-tab="assistant">AI Assistant</button>
+    </nav>
+
+    <main>
+      <section id="dashboard" class="tab-content active">
+        <h2>Live Vehicle Data</h2>
+        <p>Gauges coming soon...</p>
+      </section>
+
+      <section id="faults" class="tab-content">
+        <h2>Active Fault Codes</h2>
+        <p>DTC codes coming soon...</p>
+      </section>
+
+      <section id="assistant" class="tab-content">
+        <h2>AI Diagnostics Assistant</h2>
+        <p>Chat interface coming soon...</p>
+      </section>
+    </main>
+
+    <script src="js/app.js"></script>
+  </body>
+</html>
