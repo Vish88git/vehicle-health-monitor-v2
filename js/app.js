@@ -99,3 +99,124 @@ function updateDashboard() {
 // ── Start Simulation ──
 updateDashboard();
 setInterval(updateDashboard, 1500);
+
+// ── DTC Fault Code Database ──
+const dtcDatabase = [
+  {
+    code: "P0420",
+    system: "Powertrain",
+    description: "Catalyst System Efficiency Below Threshold",
+    action: "Inspect catalytic converter and oxygen sensors",
+    severity: 6,
+  },
+  {
+    code: "P0301",
+    system: "Powertrain",
+    description: "Cylinder 1 Misfire Detected",
+    action: "Check spark plugs, ignition coil, and fuel injector",
+    severity: 8,
+  },
+  {
+    code: "P0171",
+    system: "Powertrain",
+    description: "System Too Lean — Bank 1",
+    action: "Inspect MAF sensor, vacuum leaks, and fuel pressure",
+    severity: 7,
+  },
+  {
+    code: "U0100",
+    system: "Network",
+    description: "Lost Communication With ECM/PCM",
+    action: "Check CAN bus wiring and ECU power supply immediately",
+    severity: 10,
+  },
+  {
+    code: "C0035",
+    system: "Chassis",
+    description: "Left Front Wheel Speed Sensor Circuit",
+    action: "Inspect wheel speed sensor and ABS module",
+    severity: 9,
+  },
+  {
+    code: "B0001",
+    system: "Body",
+    description: "Driver Frontal Stage 1 Deployment Control",
+    action: "Inspect airbag system — do not drive until inspected",
+    severity: 10,
+  },
+  {
+    code: "P0562",
+    system: "Powertrain",
+    description: "System Voltage Low",
+    action: "Test battery and alternator output",
+    severity: 5,
+  },
+  {
+    code: "P0128",
+    system: "Powertrain",
+    description: "Coolant Temperature Below Thermostat Regulating Temperature",
+    action: "Replace thermostat",
+    severity: 3,
+  },
+];
+
+// ── Severity Helpers ──
+function getSeverityClass(severity) {
+  if (severity >= 9) return "critical";
+  if (severity >= 7) return "high";
+  if (severity >= 5) return "medium";
+  return "low";
+}
+
+function getSeverityLabel(severity) {
+  if (severity >= 9) return "CRITICAL";
+  if (severity >= 7) return "HIGH";
+  if (severity >= 5) return "MEDIUM";
+  return "LOW";
+}
+
+// ── Render Fault Cards ──
+function renderFaults() {
+  const activeFaults = dtcDatabase.filter(() => Math.random() > 0.4);
+
+  let critical = 0,
+    high = 0,
+    medium = 0,
+    low = 0;
+
+  const faultList = document.getElementById("fault-list");
+  faultList.innerHTML = "";
+
+  activeFaults.forEach((fault) => {
+    const severityClass = getSeverityClass(fault.severity);
+    const severityLabel = getSeverityLabel(fault.severity);
+
+    if (severityClass === "critical") critical++;
+    else if (severityClass === "high") high++;
+    else if (severityClass === "medium") medium++;
+    else low++;
+
+    faultList.innerHTML += `
+      <div class="fault-card">
+        <div class="fault-code">${fault.code}</div>
+        <div class="fault-info">
+          <div class="fault-system">${fault.system}</div>
+          <div class="fault-description">${fault.description}</div>
+          <div class="fault-action">⚡ ${fault.action}</div>
+        </div>
+        <div class="severity-badge severity-${severityClass}">
+          S${fault.severity} — ${severityLabel}
+        </div>
+      </div>
+    `;
+  });
+
+  document.getElementById("count-critical").textContent =
+    `${critical} Critical`;
+  document.getElementById("count-high").textContent = `${high} High`;
+  document.getElementById("count-medium").textContent = `${medium} Medium`;
+  document.getElementById("count-low").textContent = `${low} Low`;
+}
+
+// ── Initialise Faults ──
+renderFaults();

@@ -56,8 +56,18 @@
       >
 
       <section id="faults" class="tab-content">
-        <h2>Active Fault Codes</h2>
-        <p>DTC codes coming soon...</p>
+        <div class="faults-header">
+          <h2>Active Fault Codes</h2>
+          <div class="fault-summary">
+            <span class="fault-count critical" id="count-critical"
+              >0 Critical</span
+            >
+            <span class="fault-count high" id="count-high">0 High</span>
+            <span class="fault-count medium" id="count-medium">0 Medium</span>
+            <span class="fault-count low" id="count-low">0 Low</span>
+          </div>
+        </div>
+        <div id="fault-list"></div>
       </section>
 
       <section id="assistant" class="tab-content">
