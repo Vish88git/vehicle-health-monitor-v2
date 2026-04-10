@@ -283,3 +283,248 @@ chatSend.addEventListener("click", sendMessage);
 chatInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") sendMessage();
 });
+
+// ── Critical Fault Modal ──
+const criticalModal = document.getElementById("critical-modal");
+const modalFaultInfo = document.getElementById("modal-fault-info");
+const modalBook = document.getElementById("modal-book");
+const modalDismiss = document.getElementById("modal-dismiss");
+
+let criticalFaultData = null;
+
+function showCriticalModal(fault) {
+  criticalFaultData = fault;
+  modalFaultInfo.innerHTML = `
+    <strong>${fault.code}</strong> — ${fault.description}<br/>
+    <small>${fault.system} | Severity S${fault.severity}</small>
+  `;
+  criticalModal.classList.add("active");
+}
+
+modalDismiss.addEventListener("click", () => {
+  criticalModal.classList.remove("active");
+});
+
+modalBook.addEventListener("click", () => {
+  criticalModal.classList.remove("active");
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.classList.remove("active");
+    if (btn.getAttribute("data-tab") === "service") {
+      btn.classList.add("active");
+    }
+  });
+  document.querySelectorAll(".tab-content").forEach((section) => {
+    section.classList.remove("active");
+  });
+  document.getElementById("service").classList.add("active");
+  initServiceTab();
+});
+
+// ── Patch renderFaults to check for critical faults ──
+const originalRenderFaults = renderFaults;
+renderFaults = function () {
+  originalRenderFaults();
+  const activeCritical = dtcDatabase.filter(
+    (f) => f.severity >= 9 && Math.random() > 0.5,
+  );
+  if (activeCritical.length > 0) {
+    setTimeout(() => showCriticalModal(activeCritical[0]), 1500);
+  }
+};
+renderFaults();
+
+// ── Service Tab ──
+let serviceMap = null;
+let selectedCentre = null;
+
+function initServiceTab() {
+  if (serviceMap) return;
+
+  serviceMap = L.map("service-map").setView([12.9716, 77.5946], 13);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "© OpenStreetMap contributors",
+  }).addTo(serviceMap);
+
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        serviceMap.setView([lat, lng], 13);
+        L.marker([lat, lng])
+          .addTo(serviceMap)
+          .bindPopup("📍 Your Location")
+          .openPopup();
+        fetchServiceCentres(lat, lng);
+      },
+      () => {
+        fetchServiceCentres(12.9716, 77.5946);
+      },
+    );
+  } else {
+    fetchServiceCentres(12.9716, 77.5946);
+  }
+}
+
+const fallbackCentres = [
+  { name: "Maruti Suzuki Service - Rajajinagar", lat: 12.9916, lng: 77.5556 },
+  {
+    name: "Hyundai Authorized Service - Yeshwanthpur",
+    lat: 13.0284,
+    lng: 77.5455,
+  },
+  { name: "Tata Motors Service - Hebbal", lat: 13.0354, lng: 77.5997 },
+  { name: "Toyota Service Centre - Malleshwaram", lat: 13.0035, lng: 77.5708 },
+  { name: "Honda Cars Service - Jayanagar", lat: 12.9308, lng: 77.5839 },
+  { name: "Mahindra Service - Electronic City", lat: 12.8399, lng: 77.677 },
+  { name: "Volkswagen Service - Indiranagar", lat: 12.9784, lng: 77.6408 },
+  { name: "BMW Service Centre - Whitefield", lat: 12.9698, lng: 77.7499 },
+];
+
+async function fetchServiceCentres(lat, lng) {
+  const bbox = `${lat - 0.1},${lng - 0.1},${lat + 0.1},${lng + 0.1}`;
+  const query = `[out:json];node["amenity"="car_repair"](${bbox});out 20;`;
+
+  const timeout = new Promise((_, reject) =>
+    setTimeout(() => reject(new Error("timeout")), 8000),
+  );
+
+  try {
+    const response = await Promise.race([
+      fetch("https://overpass.kumi.systems/api/interpreter", {
+        method: "POST",
+        body: query,
+      }),
+      timeout,
+    ]);
+
+    const data = await response.json();
+
+    if (data.elements && data.elements.length > 0) {
+      renderServiceCentres(data.elements, lat, lng);
+    } else {
+      renderServiceCentres(
+        fallbackCentres.map((c) => ({
+          lat: c.lat,
+          lon: c.lng,
+          tags: { name: c.name },
+        })),
+        lat,
+        lng,
+      );
+    }
+  } catch (error) {
+    renderServiceCentres(
+      fallbackCentres.map((c) => ({
+        lat: c.lat,
+        lon: c.lng,
+        tags: { name: c.name },
+      })),
+      lat,
+      lng,
+    );
+  }
+}
+
+function getDistance(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLng / 2) *
+      Math.sin(dLng / 2);
+  return (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(1);
+}
+
+function renderServiceCentres(elements, userLat, userLng) {
+  const centreList = document.getElementById("centre-list");
+  centreList.innerHTML = "";
+
+  const centres = elements
+    .filter((el) => el.lat && (el.lon || el.lng))
+    .slice(0, 8)
+    .map((el) => ({
+      name: el.tags?.name || "Car Repair Centre",
+      lat: el.lat,
+      lng: el.lon || el.lng,
+      distance: getDistance(userLat, userLng, el.lat, el.lon || el.lng),
+    }))
+    .sort((a, b) => a.distance - b.distance);
+
+  if (centres.length === 0) {
+    centreList.innerHTML =
+      "<p style='color:var(--text-secondary)'>No service centres found nearby.</p>";
+    return;
+  }
+
+  centres.forEach((centre, index) => {
+    const marker = L.marker([centre.lat, centre.lng])
+      .addTo(serviceMap)
+      .bindPopup(
+        `<strong>${centre.name}</strong><br/>${centre.distance} km away`,
+      );
+
+    const card = document.createElement("div");
+    card.classList.add("service-centre-card");
+    card.innerHTML = `
+      <div class="centre-name">${centre.name}</div>
+      <div class="centre-distance">📍 ${centre.distance} km away</div>
+    `;
+
+    card.addEventListener("click", () => {
+      document.querySelectorAll(".service-centre-card").forEach((c) => {
+        c.classList.remove("selected");
+      });
+      card.classList.add("selected");
+      selectedCentre = centre;
+      serviceMap.setView([centre.lat, centre.lng], 15);
+      marker.openPopup();
+      showBookingForm(centre);
+    });
+
+    centreList.appendChild(card);
+  });
+}
+
+function showBookingForm(centre) {
+  const bookingForm = document.getElementById("booking-form");
+  const activeFaults = dtcDatabase
+    .filter((f) => f.severity >= 5)
+    .map((f) => f.code)
+    .join(", ");
+
+  document.getElementById("booking-centre").value = centre.name;
+  document.getElementById("booking-faults").value = activeFaults;
+  bookingForm.classList.add("visible");
+  document.getElementById("booking-confirmed").classList.remove("visible");
+}
+
+document.getElementById("btn-confirm-booking").addEventListener("click", () => {
+  const centre = document.getElementById("booking-centre").value;
+  const slot = document.getElementById("booking-slot").value;
+  const share = document.getElementById("booking-share").value;
+
+  const slotText = {
+    next: "next available slot",
+    tomorrow: "tomorrow morning",
+    week: "this week",
+    custom: "your selected date",
+  }[slot];
+
+  const shareText =
+    share === "yes"
+      ? "Your DTC codes and telemetry data have been securely transmitted to the service centre for pre-diagnosis."
+      : "Your appointment has been booked. No diagnostic data was shared.";
+
+  document.getElementById("booking-confirmation-text").innerHTML = `
+    Appointment booked at <strong>${centre}</strong> for <strong>${slotText}</strong>.<br/><br/>
+    ${shareText}
+  `;
+
+  document.getElementById("booking-form").classList.remove("visible");
+  document.getElementById("booking-confirmed").classList.add("visible");
+});

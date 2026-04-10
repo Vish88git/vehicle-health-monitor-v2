@@ -5,7 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Vehicle Health Monitor</title>
     <link rel="stylesheet" href="css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   </head>
   <body>
     <header>
@@ -17,6 +22,8 @@
       <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
       <button class="tab-btn" data-tab="faults">Fault Codes</button>
       <button class="tab-btn" data-tab="assistant">AI Assistant</button>
+      <button class="tab-btn" data-tab="service">Service</button>
+      <button class="tab-btn" data-tab="telemetry">OEM Telemetry</button>
     </nav>
 
     <main>
@@ -53,15 +60,14 @@
           </div>
         </div>
       </section>
-      >
 
       <section id="faults" class="tab-content">
         <div class="faults-header">
           <h2>Active Fault Codes</h2>
           <div class="fault-summary">
-            <span class="fault-count critical" id="count-critical"
-              >0 Critical</span
-            >
+            <span class="fault-count critical" id="count-critical">
+              0 Critical
+            </span>
             <span class="fault-count high" id="count-high">0 High</span>
             <span class="fault-count medium" id="count-medium">0 Medium</span>
             <span class="fault-count low" id="count-low">0 Low</span>
@@ -94,7 +100,88 @@
           </div>
         </div>
       </section>
+
+      <section id="service" class="tab-content">
+        <div class="faults-header">
+          <h2>Service Centre Finder</h2>
+          <span class="fault-count critical" id="service-alert-badge"></span>
+        </div>
+        <div class="service-container">
+          <div class="service-map-container">
+            <div id="service-map"></div>
+          </div>
+          <div class="service-panel">
+            <h3>Nearby Service Centres</h3>
+            <div class="service-centre-list" id="centre-list">
+              <p style="color: var(--text-secondary); font-size: 0.9rem">
+                Locating service centres near you...
+              </p>
+            </div>
+            <div class="booking-form" id="booking-form">
+              <h3>Book Appointment</h3>
+              <div class="form-group">
+                <label>Selected Centre</label>
+                <input type="text" id="booking-centre" readonly />
+              </div>
+              <div class="form-group">
+                <label>Fault Codes to Report</label>
+                <input type="text" id="booking-faults" readonly />
+              </div>
+              <div class="form-group">
+                <label>Preferred Slot</label>
+                <select id="booking-slot">
+                  <option value="next">Next Available Slot</option>
+                  <option value="tomorrow">Tomorrow Morning</option>
+                  <option value="week">This Week</option>
+                  <option value="custom">Custom Date</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Share Diagnostic Data With Service Centre</label>
+                <select id="booking-share">
+                  <option value="yes">
+                    Yes — share DTC codes and telemetry
+                  </option>
+                  <option value="no">No — do not share data</option>
+                </select>
+              </div>
+              <button class="btn-confirm" id="btn-confirm-booking">
+                ✅ Confirm Appointment
+              </button>
+            </div>
+            <div class="booking-confirmed" id="booking-confirmed">
+              <h3>✅ Appointment Confirmed</h3>
+              <p id="booking-confirmation-text"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="telemetry" class="tab-content">
+        <h2>OEM Telemetry</h2>
+        <p>Loading...</p>
+      </section>
     </main>
+
+    <div class="modal-overlay" id="critical-modal">
+      <div class="modal-box">
+        <div class="modal-icon">⚠️</div>
+        <h2>Critical Fault Detected</h2>
+        <div class="modal-fault-info" id="modal-fault-info"></div>
+        <p class="modal-message">
+          This fault requires immediate attention. Would you like to book an
+          emergency service appointment?
+        </p>
+        <div class="modal-actions">
+          <button class="modal-btn-primary" id="modal-book">
+            🔧 Book Emergency Service
+          </button>
+          <button class="modal-btn-secondary" id="modal-dismiss">
+            Dismiss
+          </button>
+        </div>
+      </div>
+    </div>
 
     <script src="js/app.js"></script>
   </body>
