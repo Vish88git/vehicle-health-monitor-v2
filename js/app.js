@@ -220,3 +220,66 @@ function renderFaults() {
 
 // ── Initialise Faults ──
 renderFaults();
+
+// ── AI Assistant ──
+const chatWindow = document.getElementById("chat-window");
+const chatInput = document.getElementById("chat-input");
+const chatSend = document.getElementById("chat-send");
+
+function addMessage(role, text) {
+  const message = document.createElement("div");
+  message.classList.add("chat-message", role);
+  message.innerHTML = `<div class="message-bubble">${text}</div>`;
+  chatWindow.appendChild(message);
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+
+function addTypingIndicator() {
+  const indicator = document.createElement("div");
+  indicator.classList.add("typing-indicator");
+  indicator.id = "typing";
+  indicator.textContent = "AI is thinking...";
+  chatWindow.appendChild(indicator);
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+
+function removeTypingIndicator() {
+  const indicator = document.getElementById("typing");
+  if (indicator) indicator.remove();
+}
+
+async function sendMessage() {
+  const userText = chatInput.value.trim();
+  if (!userText) return;
+
+  addMessage("user", userText);
+  chatInput.value = "";
+  chatSend.disabled = true;
+  addTypingIndicator();
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: userText }),
+    });
+
+    const data = await response.json();
+    removeTypingIndicator();
+    addMessage("assistant", data.reply);
+  } catch (error) {
+    removeTypingIndicator();
+    addMessage(
+      "assistant",
+      "Sorry, I could not connect to the AI. Please try again.",
+    );
+  } finally {
+    chatSend.disabled = false;
+  }
+}
+
+chatSend.addEventListener("click", sendMessage);
+
+chatInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") sendMessage();
+});

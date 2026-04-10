@@ -71,8 +71,28 @@
       </section>
 
       <section id="assistant" class="tab-content">
-        <h2>AI Diagnostics Assistant</h2>
-        <p>Chat interface coming soon...</p>
+        <div class="assistant-container">
+          <div class="assistant-header">
+            <h2>AI Diagnostics Assistant</h2>
+            <p>Ask me about any fault code or vehicle symptom</p>
+          </div>
+          <div class="chat-window" id="chat-window">
+            <div class="chat-message assistant">
+              <div class="message-bubble">
+                👋 Hello! I am your AI diagnostics assistant. Ask me about any
+                OBD-II fault code, vehicle symptom, or diagnostic question.
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <input
+              type="text"
+              id="chat-input"
+              placeholder="e.g. What does P0420 mean?"
+            />
+            <button id="chat-send">Send</button>
+          </div>
+        </div>
       </section>
     </main>
 
