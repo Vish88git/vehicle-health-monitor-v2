@@ -1,107 +1,5 @@
-// ── Tab Switching ──
-const tabButtons = document.querySelectorAll(".tab-btn");
-const tabContents = document.querySelectorAll(".tab-content");
-
-tabButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    const target = button.getAttribute("data-tab");
-
-    tabButtons.forEach((btn) => btn.classList.remove("active"));
-    tabContents.forEach((section) => section.classList.remove("active"));
-
-    button.classList.add("active");
-    document.getElementById(target).classList.add("active");
-  });
-});
-
-// ── Gauge Configuration ──
-const gaugeConfig = (color) => ({
-  type: "doughnut",
-  data: {
-    datasets: [
-      {
-        data: [0, 100],
-        backgroundColor: [color, "#2c2c3e"],
-        borderWidth: 0,
-        circumference: 180,
-        rotation: 270,
-      },
-    ],
-  },
-  options: {
-    responsive: true,
-    cutout: "75%",
-    plugins: {
-      legend: { display: false },
-      tooltip: { enabled: false },
-    },
-  },
-});
-
-// ── Create Gauges ──
-const rpmGauge = new Chart(
-  document.getElementById("gauge-rpm"),
-  gaugeConfig("#00d4ff"),
-);
-const speedGauge = new Chart(
-  document.getElementById("gauge-speed"),
-  gaugeConfig("#30d158"),
-);
-const tempGauge = new Chart(
-  document.getElementById("gauge-temp"),
-  gaugeConfig("#ff9500"),
-);
-const battGauge = new Chart(
-  document.getElementById("gauge-batt"),
-  gaugeConfig("#bf5af2"),
-);
-const loadGauge = new Chart(
-  document.getElementById("gauge-load"),
-  gaugeConfig("#ff3b30"),
-);
-
-// ── Update Gauge Helper ──
-function updateGauge(chart, value, max) {
-  chart.data.datasets[0].data = [value, max - value];
-  chart.update();
-}
-
-// ── Simulated OBD-II Data ──
-function generateTelemetry() {
-  return {
-    rpm: Math.floor(Math.random() * 5000) + 800,
-    speed: Math.floor(Math.random() * 180),
-    temp: Math.floor(Math.random() * 40) + 75,
-    batt: (Math.random() * 2 + 12).toFixed(1),
-    load: Math.floor(Math.random() * 80) + 10,
-  };
-}
-
-// ── Update Dashboard ──
-function updateDashboard() {
-  const data = generateTelemetry();
-
-  updateGauge(rpmGauge, data.rpm, 8000);
-  updateGauge(speedGauge, data.speed, 220);
-  updateGauge(tempGauge, data.temp, 130);
-  updateGauge(battGauge, data.batt, 15);
-  updateGauge(loadGauge, data.load, 100);
-
-  document.getElementById("val-rpm").innerHTML = `${data.rpm} <span>rpm</span>`;
-  document.getElementById("val-speed").innerHTML =
-    `${data.speed} <span>km/h</span>`;
-  document.getElementById("val-temp").innerHTML =
-    `${data.temp} <span>°C</span>`;
-  document.getElementById("val-batt").innerHTML = `${data.batt} <span>V</span>`;
-  document.getElementById("val-load").innerHTML = `${data.load} <span>%</span>`;
-}
-
-// ── Start Simulation ──
-updateDashboard();
-setInterval(updateDashboard, 1500);
-
-// ── DTC Fault Code Database ──
-const dtcDatabase = [
+// ── Vehicle DTC Databases ──
+const iceDTCDatabase = [
   {
     code: "P0420",
     system: "Powertrain",
@@ -160,6 +58,66 @@ const dtcDatabase = [
   },
 ];
 
+const bevDTCDatabase = [
+  {
+    code: "P0A80",
+    system: "Battery",
+    description: "Replace Hybrid/EV Battery Pack",
+    action: "Immediate BMS inspection — do not fast charge",
+    severity: 10,
+  },
+  {
+    code: "P0A09",
+    system: "Battery",
+    description: "DC/DC Converter Status Circuit High",
+    action: "Inspect DC-DC converter and 12V auxiliary system",
+    severity: 8,
+  },
+  {
+    code: "P0A78",
+    system: "Motor",
+    description: "Motor Electronics Coolant Temperature Sensor Circuit",
+    action: "Inspect motor cooling system and temperature sensor",
+    severity: 7,
+  },
+  {
+    code: "P0A1F",
+    system: "Battery",
+    description: "Battery Energy Control Module Performance",
+    action: "Check BMS calibration and cell balancing",
+    severity: 9,
+  },
+  {
+    code: "P0A94",
+    system: "Charging",
+    description: "DC/DC Converter Performance",
+    action: "Inspect onboard charger and DC-DC converter",
+    severity: 6,
+  },
+  {
+    code: "U0108",
+    system: "Network",
+    description: "Lost Communication With Alternative Fuel Control Module",
+    action: "Check CAN bus wiring between BMS and VCU",
+    severity: 10,
+  },
+  {
+    code: "P0AA6",
+    system: "Battery",
+    description: "Hybrid/EV Battery Voltage Interlock Circuit",
+    action: "HV interlock failure — do not touch HV components",
+    severity: 10,
+  },
+  {
+    code: "P0C73",
+    system: "Motor",
+    description: "Electric Motor Position Sensor Circuit Performance",
+    action: "Inspect resolver/encoder on drive motor",
+    severity: 7,
+  },
+];
+
+let dtcDatabase = iceDTCDatabase;
 // ── Severity Helpers ──
 function getSeverityClass(severity) {
   if (severity >= 9) return "critical";
@@ -175,51 +133,265 @@ function getSeverityLabel(severity) {
   return "LOW";
 }
 
-// ── Render Fault Cards ──
-function renderFaults() {
-  const activeFaults = dtcDatabase.filter(() => Math.random() > 0.4);
+// ── Tab Switching ──
+const tabButtons = document.querySelectorAll(".tab-btn");
+const tabContents = document.querySelectorAll(".tab-content");
 
-  let critical = 0,
-    high = 0,
-    medium = 0,
-    low = 0;
+tabButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    const target = button.getAttribute("data-tab");
 
-  const faultList = document.getElementById("fault-list");
-  faultList.innerHTML = "";
+    tabButtons.forEach((btn) => btn.classList.remove("active"));
+    tabContents.forEach((section) => section.classList.remove("active"));
 
-  activeFaults.forEach((fault) => {
-    const severityClass = getSeverityClass(fault.severity);
-    const severityLabel = getSeverityLabel(fault.severity);
-
-    if (severityClass === "critical") critical++;
-    else if (severityClass === "high") high++;
-    else if (severityClass === "medium") medium++;
-    else low++;
-
-    faultList.innerHTML += `
-      <div class="fault-card">
-        <div class="fault-code">${fault.code}</div>
-        <div class="fault-info">
-          <div class="fault-system">${fault.system}</div>
-          <div class="fault-description">${fault.description}</div>
-          <div class="fault-action">⚡ ${fault.action}</div>
-        </div>
-        <div class="severity-badge severity-${severityClass}">
-          S${fault.severity} — ${severityLabel}
-        </div>
-      </div>
-    `;
+    button.classList.add("active");
+    document.getElementById(target).classList.add("active");
   });
+});
 
-  document.getElementById("count-critical").textContent =
-    `${critical} Critical`;
-  document.getElementById("count-high").textContent = `${high} High`;
-  document.getElementById("count-medium").textContent = `${medium} Medium`;
-  document.getElementById("count-low").textContent = `${low} Low`;
+// ── Gauge Configuration ──
+const gaugeConfig = (color) => ({
+  type: "doughnut",
+  data: {
+    datasets: [
+      {
+        data: [0, 100],
+        backgroundColor: [color, "#2c2c3e"],
+        borderWidth: 0,
+        circumference: 180,
+        rotation: 270,
+      },
+    ],
+  },
+  options: {
+    responsive: true,
+    cutout: "75%",
+    plugins: {
+      legend: { display: false },
+      tooltip: { enabled: false },
+    },
+  },
+});
+
+// ── Create Gauges ──
+// ── ICE Gauges ──
+const rpmGauge = new Chart(
+  document.getElementById("gauge-rpm"),
+  gaugeConfig("#00d4ff"),
+);
+const speedGauge = new Chart(
+  document.getElementById("gauge-speed"),
+  gaugeConfig("#30d158"),
+);
+const tempGauge = new Chart(
+  document.getElementById("gauge-temp"),
+  gaugeConfig("#ff9500"),
+);
+const loadGauge = new Chart(
+  document.getElementById("gauge-load"),
+  gaugeConfig("#ff3b30"),
+);
+const iatGauge = new Chart(
+  document.getElementById("gauge-iat"),
+  gaugeConfig("#bf5af2"),
+);
+const fuelGauge = new Chart(
+  document.getElementById("gauge-fuel"),
+  gaugeConfig("#30d158"),
+);
+const afrGauge = new Chart(
+  document.getElementById("gauge-afr"),
+  gaugeConfig("#ffd60a"),
+);
+const cmvGauge = new Chart(
+  document.getElementById("gauge-cmv"),
+  gaugeConfig("#00d4ff"),
+);
+
+// ── BEV Gauges ──
+const socGauge = new Chart(
+  document.getElementById("gauge-soc"),
+  gaugeConfig("#30d158"),
+);
+const sohGauge = new Chart(
+  document.getElementById("gauge-soh"),
+  gaugeConfig("#00d4ff"),
+);
+const bevSpeedGauge = new Chart(
+  document.getElementById("gauge-bev-speed"),
+  gaugeConfig("#30d158"),
+);
+const battTempGauge = new Chart(
+  document.getElementById("gauge-batt-temp"),
+  gaugeConfig("#ff9500"),
+);
+const torqueGauge = new Chart(
+  document.getElementById("gauge-torque"),
+  gaugeConfig("#bf5af2"),
+);
+const motorTempGauge = new Chart(
+  document.getElementById("gauge-motor-temp"),
+  gaugeConfig("#ff9500"),
+);
+const regenGauge = new Chart(
+  document.getElementById("gauge-regen"),
+  gaugeConfig("#30d158"),
+);
+const hvGauge = new Chart(
+  document.getElementById("gauge-hv"),
+  gaugeConfig("#ffd60a"),
+);
+const auxGauge = new Chart(
+  document.getElementById("gauge-aux"),
+  gaugeConfig("#00d4ff"),
+);
+const insGauge = new Chart(
+  document.getElementById("gauge-ins"),
+  gaugeConfig("#30d158"),
+);
+// ── Update Gauge Helper ──
+function updateGauge(chart, value, max) {
+  chart.data.datasets[0].data = [value, max - value];
+  chart.update();
 }
 
-// ── Initialise Faults ──
-renderFaults();
+// ── Simulated OBD-II Data ──
+// ── Current Vehicle State ──
+let currentVehicle = "ice";
+
+// ── ICE Telemetry ──
+function generateICETelemetry() {
+  return {
+    rpm: Math.floor(Math.random() * 5000) + 800,
+    speed: Math.floor(Math.random() * 180),
+    temp: Math.floor(Math.random() * 40) + 75,
+    load: Math.floor(Math.random() * 80) + 10,
+    iat: Math.floor(Math.random() * 20) + 25,
+    fuel: Math.floor(Math.random() * 60) + 20,
+    afr: (Math.random() * 0.4 + 0.8).toFixed(2),
+    cmv: (Math.random() * 2 + 12).toFixed(1),
+  };
+}
+
+// ── BEV Telemetry ──
+function generateBEVTelemetry() {
+  return {
+    soc: Math.floor(Math.random() * 60) + 30,
+    soh: Math.floor(Math.random() * 10) + 88,
+    bevSpeed: Math.floor(Math.random() * 150),
+    battTemp: Math.floor(Math.random() * 20) + 25,
+    torque: Math.floor(Math.random() * 200) + 50,
+    motorTemp: Math.floor(Math.random() * 30) + 40,
+    regen: (Math.random() * 30).toFixed(1),
+    hv: Math.floor(Math.random() * 50) + 330,
+    aux: (Math.random() * 2 + 12).toFixed(1),
+    ins: Math.floor(Math.random() * 500) + 800,
+  };
+}
+
+function generateTelemetry() {
+  return currentVehicle === "ice"
+    ? generateICETelemetry()
+    : generateBEVTelemetry();
+}
+
+// ── Update Dashboard ──
+// ── Update Dashboard ──
+function updateDashboard() {
+  if (currentVehicle === "ice") {
+    const data = generateICETelemetry();
+    updateGauge(rpmGauge, data.rpm, 8000);
+    updateGauge(speedGauge, data.speed, 220);
+    updateGauge(tempGauge, data.temp, 130);
+    updateGauge(loadGauge, data.load, 100);
+    updateGauge(iatGauge, data.iat, 60);
+    updateGauge(fuelGauge, data.fuel, 100);
+    updateGauge(afrGauge, data.afr * 100, 150);
+    updateGauge(cmvGauge, data.cmv, 15);
+
+    document.getElementById("val-rpm").innerHTML =
+      `${data.rpm} <span>rpm</span>`;
+    document.getElementById("val-speed").innerHTML =
+      `${data.speed} <span>km/h</span>`;
+    document.getElementById("val-temp").innerHTML =
+      `${data.temp} <span>°C</span>`;
+    document.getElementById("val-load").innerHTML =
+      `${data.load} <span>%</span>`;
+    document.getElementById("val-iat").innerHTML =
+      `${data.iat} <span>°C</span>`;
+    document.getElementById("val-fuel").innerHTML =
+      `${data.fuel} <span>%</span>`;
+    document.getElementById("val-afr").innerHTML = `${data.afr} <span>λ</span>`;
+    document.getElementById("val-cmv").innerHTML = `${data.cmv} <span>V</span>`;
+  } else {
+    const data = generateBEVTelemetry();
+    updateGauge(socGauge, data.soc, 100);
+    updateGauge(sohGauge, data.soh, 100);
+    updateGauge(bevSpeedGauge, data.bevSpeed, 200);
+    updateGauge(battTempGauge, data.battTemp, 60);
+    updateGauge(torqueGauge, data.torque, 300);
+    updateGauge(motorTempGauge, data.motorTemp, 120);
+    updateGauge(regenGauge, data.regen, 50);
+    updateGauge(hvGauge, data.hv, 420);
+    updateGauge(auxGauge, data.aux, 15);
+    updateGauge(insGauge, data.ins, 1500);
+
+    document.getElementById("val-soc").innerHTML = `${data.soc} <span>%</span>`;
+    document.getElementById("val-soh").innerHTML = `${data.soh} <span>%</span>`;
+    document.getElementById("val-bev-speed").innerHTML =
+      `${data.bevSpeed} <span>km/h</span>`;
+    document.getElementById("val-batt-temp").innerHTML =
+      `${data.battTemp} <span>°C</span>`;
+    document.getElementById("val-torque").innerHTML =
+      `${data.torque} <span>Nm</span>`;
+    document.getElementById("val-motor-temp").innerHTML =
+      `${data.motorTemp} <span>°C</span>`;
+    document.getElementById("val-regen").innerHTML =
+      `${data.regen} <span>kW</span>`;
+    document.getElementById("val-hv").innerHTML = `${data.hv} <span>V</span>`;
+    document.getElementById("val-aux").innerHTML = `${data.aux} <span>V</span>`;
+    document.getElementById("val-ins").innerHTML =
+      `${data.ins} <span>kΩ</span>`;
+  }
+}
+
+// ── Vehicle Switching ──
+const vehicleButtons = document.querySelectorAll(".vehicle-btn");
+
+vehicleButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    currentVehicle = btn.getAttribute("data-vehicle");
+
+    vehicleButtons.forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    if (currentVehicle === "ice") {
+      document.getElementById("ice-gauges").style.display = "grid";
+      document.getElementById("bev-gauges").style.display = "none";
+      dtcDatabase = iceDTCDatabase;
+    } else {
+      document.getElementById("ice-gauges").style.display = "none";
+      document.getElementById("bev-gauges").style.display = "grid";
+      dtcDatabase = bevDTCDatabase;
+    }
+
+    updateDashboard();
+    renderFaults();
+  });
+});
+
+// ── Diagnostic Scan Button ──
+document.getElementById("scan-btn").addEventListener("click", () => {
+  renderFaults();
+  const criticalFaults = dtcDatabase.filter((f) => f.severity >= 9);
+  if (criticalFaults.length > 0) {
+    setTimeout(() => showCriticalModal(criticalFaults[0]), 500);
+  }
+});
+
+// ── Start Simulation ──
+updateDashboard();
+setInterval(updateDashboard, 1500);
 
 // ── AI Assistant ──
 const chatWindow = document.getElementById("chat-window");
@@ -319,19 +491,6 @@ modalBook.addEventListener("click", () => {
   document.getElementById("service").classList.add("active");
   initServiceTab();
 });
-
-// ── Patch renderFaults to check for critical faults ──
-const originalRenderFaults = renderFaults;
-renderFaults = function () {
-  originalRenderFaults();
-  const activeCritical = dtcDatabase.filter(
-    (f) => f.severity >= 9 && Math.random() > 0.5,
-  );
-  if (activeCritical.length > 0) {
-    setTimeout(() => showCriticalModal(activeCritical[0]), 1500);
-  }
-};
-renderFaults();
 
 // ── Service Tab ──
 let serviceMap = null;
@@ -528,3 +687,112 @@ document.getElementById("btn-confirm-booking").addEventListener("click", () => {
   document.getElementById("booking-form").classList.remove("visible");
   document.getElementById("booking-confirmed").classList.add("visible");
 });
+
+// ── OEM Telemetry ──
+let telemetryActive = true;
+let telemetryInterval = null;
+let dataPointsSent = 0;
+const streamLog = document.getElementById("stream-log");
+const telemetryToggle = document.getElementById("telemetry-toggle");
+const toggleStatus = document.getElementById("toggle-status");
+const streamIndicator = document.getElementById("stream-indicator");
+
+function getTimestamp() {
+  const now = new Date();
+  return now.toTimeString().split(" ")[0];
+}
+
+function generateStreamEntry() {
+  const telemetry = generateTelemetry();
+  const entry = document.createElement("div");
+  entry.classList.add("stream-entry");
+  entry.innerHTML = `
+    <span class="stream-time">${getTimestamp()}</span>
+    <span class="stream-id">VH-KA-2024-00847</span>
+    <span class="stream-data">
+      RPM:${telemetry.rpm} SPD:${telemetry.speed}km/h 
+      TMP:${telemetry.temp}°C BAT:${telemetry.batt}V 
+      LOD:${telemetry.load}%
+    </span>
+  `;
+  streamLog.insertBefore(entry, streamLog.firstChild);
+
+  if (streamLog.children.length > 20) {
+    streamLog.removeChild(streamLog.lastChild);
+  }
+
+  dataPointsSent++;
+  document.getElementById("data-points-sent").textContent =
+    dataPointsSent.toLocaleString();
+}
+
+function startTelemetry() {
+  telemetryActive = true;
+  streamIndicator.textContent = "● TRANSMITTING";
+  streamIndicator.classList.remove("paused");
+  toggleStatus.textContent = "Active";
+  toggleStatus.style.color = "var(--accent-ok)";
+  telemetryInterval = setInterval(generateStreamEntry, 2000);
+}
+
+function stopTelemetry() {
+  telemetryActive = false;
+  streamIndicator.textContent = "● PAUSED";
+  streamIndicator.classList.add("paused");
+  toggleStatus.textContent = "Paused";
+  toggleStatus.style.color = "var(--text-secondary)";
+  clearInterval(telemetryInterval);
+}
+
+telemetryToggle.addEventListener("change", () => {
+  if (telemetryToggle.checked) {
+    startTelemetry();
+  } else {
+    stopTelemetry();
+  }
+});
+
+startTelemetry();
+
+// ── Render Fault Cards ──
+function renderFaults() {
+  const activeFaults = dtcDatabase.filter(() => Math.random() > 0.4);
+
+  let critical = 0,
+    high = 0,
+    medium = 0,
+    low = 0;
+
+  const faultList = document.getElementById("fault-list");
+  faultList.innerHTML = "";
+
+  activeFaults.forEach((fault) => {
+    const severityClass = getSeverityClass(fault.severity);
+    const severityLabel = getSeverityLabel(fault.severity);
+
+    if (severityClass === "critical") critical++;
+    else if (severityClass === "high") high++;
+    else if (severityClass === "medium") medium++;
+    else low++;
+
+    faultList.innerHTML += `
+      <div class="fault-card">
+        <div class="fault-code">${fault.code}</div>
+        <div class="fault-info">
+          <div class="fault-system">${fault.system}</div>
+          <div class="fault-description">${fault.description}</div>
+          <div class="fault-action">⚡ ${fault.action}</div>
+        </div>
+        <div class="severity-badge severity-${severityClass}">
+          S${fault.severity} — ${severityLabel}
+        </div>
+      </div>
+    `;
+  });
+
+  document.getElementById("count-critical").textContent =
+    `${critical} Critical`;
+  document.getElementById("count-high").textContent = `${high} High`;
+  document.getElementById("count-medium").textContent = `${medium} Medium`;
+  document.getElementById("count-low").textContent = `${low} Low`;
+}

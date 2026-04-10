@@ -14,8 +14,28 @@
   </head>
   <body>
     <header>
-      <h1>🚗 Vehicle Health Monitor</h1>
-      <p>Simulated OBD-II Diagnostics Dashboard</p>
+      <div class="header-top">
+        <div class="header-title">
+          <h1>🚗 Vehicle Health Monitor</h1>
+          <p>Simulated OBD-II Diagnostics Dashboard</p>
+        </div>
+        <div class="vehicle-selector">
+          <button class="vehicle-btn active" data-vehicle="ice">
+            <span class="vehicle-icon">⛽</span>
+            <div class="vehicle-btn-info">
+              <span class="vehicle-name">Nexon Petrol</span>
+              <span class="vehicle-plate">KA-01-AB-1234</span>
+            </div>
+          </button>
+          <button class="vehicle-btn" data-vehicle="bev">
+            <span class="vehicle-icon">⚡</span>
+            <div class="vehicle-btn-info">
+              <span class="vehicle-name">Nexon EV Max</span>
+              <span class="vehicle-plate">KA-01-CD-5678</span>
+            </div>
+          </button>
+        </div>
+      </div>
     </header>
 
     <nav>
@@ -28,35 +48,103 @@
 
     <main>
       <section id="dashboard" class="tab-content active">
-        <div class="gauge-grid">
+        <!-- ICE Gauges -->
+        <div class="gauge-grid" id="ice-gauges">
           <div class="gauge-card">
             <div class="gauge-label">Engine RPM</div>
             <canvas id="gauge-rpm"></canvas>
             <div class="gauge-value" id="val-rpm">0 <span>rpm</span></div>
           </div>
-
           <div class="gauge-card">
             <div class="gauge-label">Vehicle Speed</div>
             <canvas id="gauge-speed"></canvas>
             <div class="gauge-value" id="val-speed">0 <span>km/h</span></div>
           </div>
-
           <div class="gauge-card">
-            <div class="gauge-label">Engine Temperature</div>
+            <div class="gauge-label">Coolant Temperature</div>
             <canvas id="gauge-temp"></canvas>
             <div class="gauge-value" id="val-temp">0 <span>°C</span></div>
           </div>
-
-          <div class="gauge-card">
-            <div class="gauge-label">Battery Voltage</div>
-            <canvas id="gauge-batt"></canvas>
-            <div class="gauge-value" id="val-batt">0.0 <span>V</span></div>
-          </div>
-
           <div class="gauge-card">
             <div class="gauge-label">Engine Load</div>
             <canvas id="gauge-load"></canvas>
             <div class="gauge-value" id="val-load">0 <span>%</span></div>
+          </div>
+          <div class="gauge-card">
+            <div class="gauge-label">Intake Air Temp</div>
+            <canvas id="gauge-iat"></canvas>
+            <div class="gauge-value" id="val-iat">0 <span>°C</span></div>
+          </div>
+          <div class="gauge-card">
+            <div class="gauge-label">Fuel Level</div>
+            <canvas id="gauge-fuel"></canvas>
+            <div class="gauge-value" id="val-fuel">0 <span>%</span></div>
+          </div>
+          <div class="gauge-card">
+            <div class="gauge-label">Air-Fuel Ratio</div>
+            <canvas id="gauge-afr"></canvas>
+            <div class="gauge-value" id="val-afr">0.0 <span>λ</span></div>
+          </div>
+          <div class="gauge-card">
+            <div class="gauge-label">Control Module Voltage</div>
+            <canvas id="gauge-cmv"></canvas>
+            <div class="gauge-value" id="val-cmv">0.0 <span>V</span></div>
+          </div>
+        </div>
+
+        <!-- BEV Gauges -->
+        <div class="gauge-grid" id="bev-gauges" style="display: none">
+          <div class="gauge-card">
+            <div class="gauge-label">State of Charge</div>
+            <canvas id="gauge-soc"></canvas>
+            <div class="gauge-value" id="val-soc">0 <span>%</span></div>
+          </div>
+          <div class="gauge-card">
+            <div class="gauge-label">State of Health</div>
+            <canvas id="gauge-soh"></canvas>
+            <div class="gauge-value" id="val-soh">0 <span>%</span></div>
+          </div>
+          <div class="gauge-card">
+            <div class="gauge-label">Vehicle Speed</div>
+            <canvas id="gauge-bev-speed"></canvas>
+            <div class="gauge-value" id="val-bev-speed">
+              0 <span>km/h</span>
+            </div>
+          </div>
+          <div class="gauge-card">
+            <div class="gauge-label">Battery Pack Temp</div>
+            <canvas id="gauge-batt-temp"></canvas>
+            <div class="gauge-value" id="val-batt-temp">0 <span>°C</span></div>
+          </div>
+          <div class="gauge-card">
+            <div class="gauge-label">Motor Torque</div>
+            <canvas id="gauge-torque"></canvas>
+            <div class="gauge-value" id="val-torque">0 <span>Nm</span></div>
+          </div>
+          <div class="gauge-card">
+            <div class="gauge-label">Motor Temperature</div>
+            <canvas id="gauge-motor-temp"></canvas>
+            <div class="gauge-value" id="val-motor-temp">0 <span>°C</span></div>
+          </div>
+          <div class="gauge-card">
+            <div class="gauge-label">Regen Energy</div>
+            <canvas id="gauge-regen"></canvas>
+            <div class="gauge-value" id="val-regen">0 <span>kW</span></div>
+          </div>
+          <div class="gauge-card">
+            <div class="gauge-label">HV Pack Voltage</div>
+            <canvas id="gauge-hv"></canvas>
+            <div class="gauge-value" id="val-hv">0 <span>V</span></div>
+          </div>
+          <div class="gauge-card">
+            <div class="gauge-label">12V Auxiliary</div>
+            <canvas id="gauge-aux"></canvas>
+            <div class="gauge-value" id="val-aux">0.0 <span>V</span></div>
+          </div>
+          <div class="gauge-card">
+            <div class="gauge-label">Insulation Resistance</div>
+            <canvas id="gauge-ins"></canvas>
+            <div class="gauge-value" id="val-ins">0 <span>kΩ</span></div>
           </div>
         </div>
       </section>
@@ -64,6 +152,11 @@
       <section id="faults" class="tab-content">
         <div class="faults-header">
           <h2>Active Fault Codes</h2>
+          <div class="fault-actions">
+            <button class="scan-btn" id="scan-btn">
+              🔍 Run Diagnostic Scan
+            </button>
+          </div>
           <div class="fault-summary">
             <span class="fault-count critical" id="count-critical">
               0 Critical
@@ -158,8 +251,134 @@
       </section>
 
       <section id="telemetry" class="tab-content">
-        <h2>OEM Telemetry</h2>
-        <p>Loading...</p>
+        <div class="telemetry-header">
+          <div>
+            <h2>OEM Telemetry Dashboard</h2>
+            <p class="telemetry-subtitle">
+              Live vehicle data transmission to OEM cloud
+            </p>
+          </div>
+          <div class="telemetry-toggle-group">
+            <span class="toggle-label">Data Sharing</span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="telemetry-toggle" checked />
+              <span class="toggle-slider"></span>
+            </label>
+            <span class="toggle-status" id="toggle-status">Active</span>
+          </div>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="telemetry-card stream-card">
+            <div class="card-header">
+              <h3>📡 Live Data Stream</h3>
+              <span class="stream-indicator" id="stream-indicator">
+                ● TRANSMITTING
+              </span>
+            </div>
+            <div class="stream-log" id="stream-log"></div>
+          </div>
+
+          <div class="telemetry-card">
+            <div class="card-header">
+              <h3>🚗 Vehicle Profile</h3>
+            </div>
+            <div class="vehicle-profile">
+              <div class="profile-row">
+                <span class="profile-label">Vehicle ID</span>
+                <span class="profile-value">VH-KA-2024-00847</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-label">OEM</span>
+                <span class="profile-value">Tata Motors</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-label">Model</span>
+                <span class="profile-value">Nexon EV Max</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-label">Region</span>
+                <span class="profile-value">Bangalore, India</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-label">Climate Zone</span>
+                <span class="profile-value">Tropical — Semi-Arid</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-label">Traffic Profile</span>
+                <span class="profile-value">Urban — High Congestion</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-label">Data Points Sent</span>
+                <span class="profile-value" id="data-points-sent">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="telemetry-card">
+            <div class="card-header">
+              <h3>🌍 Fleet Intelligence</h3>
+            </div>
+            <div class="fleet-stats">
+              <div class="fleet-stat">
+                <div class="fleet-stat-value">2,847</div>
+                <div class="fleet-stat-label">Vehicles in Fleet</div>
+              </div>
+              <div class="fleet-stat">
+                <div class="fleet-stat-value">14</div>
+                <div class="fleet-stat-label">Countries</div>
+              </div>
+              <div class="fleet-stat">
+                <div class="fleet-stat-value">98.2%</div>
+                <div class="fleet-stat-label">Model Accuracy</div>
+              </div>
+              <div class="fleet-stat">
+                <div class="fleet-stat-value">v4.2.1</div>
+                <div class="fleet-stat-label">Edge AI Version</div>
+              </div>
+            </div>
+            <div class="ml-pipeline">
+              <div class="pipeline-label">ML Training Pipeline</div>
+              <div class="pipeline-steps">
+                <div class="pipeline-step active">Data Collection</div>
+                <div class="pipeline-arrow">→</div>
+                <div class="pipeline-step active">Cloud Training</div>
+                <div class="pipeline-arrow">→</div>
+                <div class="pipeline-step active">Model Validation</div>
+                <div class="pipeline-arrow">→</div>
+                <div class="pipeline-step">Edge Deployment</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="telemetry-card">
+            <div class="card-header">
+              <h3>🔒 Data Privacy</h3>
+            </div>
+            <div class="privacy-info">
+              <div class="privacy-row">
+                <span class="privacy-icon">✅</span>
+                <span>Data anonymised before transmission</span>
+              </div>
+              <div class="privacy-row">
+                <span class="privacy-icon">✅</span>
+                <span>Compliant with GDPR and IT Act 2000</span>
+              </div>
+              <div class="privacy-row">
+                <span class="privacy-icon">✅</span>
+                <span>No personal identifiers transmitted</span>
+              </div>
+              <div class="privacy-row">
+                <span class="privacy-icon">✅</span>
+                <span>End-to-end encrypted via TLS 1.3</span>
+              </div>
+              <div class="privacy-row">
+                <span class="privacy-icon">✅</span>
+                <span>Driver can opt out at any time</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
 
