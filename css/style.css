@@ -181,8 +181,8 @@ main {
   background-color: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 20px 24px;
-  margin-bottom: 16px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
@@ -190,7 +190,7 @@ main {
 }
 
 .fault-code {
-  font-size: 1.2rem;
+  font-size: 0.8m;
   font-weight: 700;
   font-family: monospace;
   color: var(--text-primary);
@@ -203,27 +203,27 @@ main {
 }
 
 .fault-system {
-  font-size: 0.9rem;
+  font-size: 0.7rem;
   color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 
 .fault-description {
-  font-size: 1.2rem;
+  font-size: 0.9rem;
   color: var(--text-primary);
 }
 
 .fault-action {
-  font-size: 1rem;
+  font-size: 0.9rem;
   color: var(--text-secondary);
   margin-top: 4px;
 }
 
 .severity-badge {
-  padding: 8px 16px;
+  padding: 6px 12px;
   border-radius: 8px;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-align: center;
   min-width: 80px;
@@ -255,7 +255,7 @@ main {
 
 /* ── AI Assistant ── */
 .assistant-container {
-  max-width: 800px;
+  max-width: 600px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -264,7 +264,7 @@ main {
 
 .assistant-header p {
   color: var(--text-secondary);
-  font-size: 1.2rem;
+  font-size: 0.9rem;
   margin-top: 6px;
 }
 
@@ -273,7 +273,7 @@ main {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 24px;
-  min-height: 400px;
+  min-height: 250px;
   max-height: 500px;
   overflow-y: auto;
   display: flex;
@@ -296,9 +296,9 @@ main {
 
 .message-bubble {
   max-width: 75%;
-  padding: 12px 16px;
+  padding: 8px 12px;
   border-radius: 12px;
-  font-size: 1.1rem;
+  font-size: 0.8rem;
   line-height: 1.6;
 }
 
@@ -339,8 +339,8 @@ main {
   color: #000000;
   border: none;
   border-radius: 8px;
-  padding: 14px 24px;
-  font-size: 0.95rem;
+  padding: 12px 18px;
+  font-size: 0.7rem;
   font-weight: 600;
   cursor: pointer;
   transition: opacity 0.2s ease;
@@ -467,7 +467,7 @@ main {
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--border);
-  height: 500px;
+  height: 350px;
 }
 
 #service-map {
@@ -513,13 +513,13 @@ main {
 }
 
 .centre-name {
-  font-size: 1.2rem;
+  font-size: 0.9rem;
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .centre-distance {
-  font-size: 1.2rem;
+  font-size: 1rem;
   color: var(--text-secondary);
   margin-top: 4px;
 }
@@ -717,7 +717,7 @@ input:checked + .toggle-slider:before {
 }
 
 .card-header h3 {
-  font-size: 1.5rem;
+  font-size: 0.9rem;
   color: var(--text-primary);
 }
 
@@ -745,7 +745,7 @@ input:checked + .toggle-slider:before {
 
 .stream-log {
   font-family: monospace;
-  font-size: 1.4rem;
+  font-size: 0.9rem;
   height: 180px;
   overflow-y: auto;
   display: flex;
@@ -757,7 +757,7 @@ input:checked + .toggle-slider:before {
   display: grid;
   grid-template-columns: auto auto 1fr;
   gap: 12px;
-  padding: 6px 8px;
+  padding: 4px 6px;
   border-radius: 4px;
   background-color: var(--bg-secondary);
   align-items: center;
@@ -789,17 +789,17 @@ input:checked + .toggle-slider:before {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 0;
+  padding: 5px 0;
   border-bottom: 1px solid var(--border);
 }
 
 .profile-label {
-  font-size: 1.2rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
 }
 
 .profile-value {
-  font-size: 1.2rem;
+  font-size: 0.8rem;
   color: var(--text-primary);
   font-weight: 600;
 }
@@ -895,7 +895,7 @@ input:checked + .toggle-slider:before {
 header {
   background-color: var(--bg-secondary);
   border-bottom: 1px solid var(--border);
-  padding: 12px 24px;
+  padding: 8px 20px;
 }
 
 .header-top {
@@ -910,7 +910,7 @@ header {
 }
 
 .header-logo img {
-  height: 180px;
+  height: 160px;
   width: auto;
   display: block;
 }
@@ -990,7 +990,7 @@ header h1 {
   border: none;
   border-radius: 8px;
   padding: 10px 20px;
-  font-size: 0.9rem;
+  font-size: 0.7rem;
   font-weight: 600;
   cursor: pointer;
   transition: opacity 0.2s ease;
