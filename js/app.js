@@ -484,8 +484,7 @@ async function sendMessage() {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: userText }),
-    });
+      body: JSON.stringify({ message: userText, vehicle: currentVehicle }),
 
     const data = await response.json();
     removeTypingIndicator();
