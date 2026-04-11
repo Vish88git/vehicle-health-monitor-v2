@@ -941,7 +941,7 @@ header h1 {
   background-color: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 10px 16px;
+  padding: 6px 10px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -956,7 +956,7 @@ header h1 {
 }
 
 .vehicle-icon {
-  font-size: 1.4rem;
+  font-size: 1rem;
 }
 
 .vehicle-btn-info {
@@ -967,7 +967,7 @@ header h1 {
 }
 
 .vehicle-name {
-  font-size: 1.2rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--text-primary);
 }
