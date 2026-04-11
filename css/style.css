@@ -104,7 +104,7 @@ main {
   background-color: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 16px 12px;
+  padding: 12px 8px;
   text-align: center;
 }
 
@@ -895,7 +895,7 @@ input:checked + .toggle-slider:before {
 header {
   background-color: var(--bg-secondary);
   border-bottom: 1px solid var(--border);
-  padding: 16px 32px;
+  padding: 12px 24px;
 }
 
 .header-top {
@@ -921,7 +921,7 @@ header {
 }
 
 header h1 {
-  font-size: 2rem;
+  font-size: 2.2rem;
   font-weight: 700;
   color: var(--accent);
   letter-spacing: 0.02em;
