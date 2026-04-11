@@ -118,6 +118,10 @@ const bevDTCDatabase = [
 ];
 
 let dtcDatabase = iceDTCDatabase;
+const vehicleButtons = document.querySelectorAll(".vehicle-btn");
+const tabButtons = document.querySelectorAll(".tab-btn");
+const tabContents = document.querySelectorAll(".tab-content");
+
 // ── Severity Helpers ──
 function getSeverityClass(severity) {
   if (severity >= 9) return "critical";
@@ -134,9 +138,6 @@ function getSeverityLabel(severity) {
 }
 
 // ── Tab Switching ──
-const tabButtons = document.querySelectorAll(".tab-btn");
-const tabContents = document.querySelectorAll(".tab-content");
-
 tabButtons.forEach((button) => {
   button.addEventListener("click", () => {
     const target = button.getAttribute("data-tab");
@@ -146,6 +147,10 @@ tabButtons.forEach((button) => {
 
     button.classList.add("active");
     document.getElementById(target).classList.add("active");
+
+    if (target === "service") {
+      initServiceTab();
+    }
   });
 });
 
@@ -400,7 +405,6 @@ function updateDashboard() {
 }
 
 // ── Vehicle Switching ──
-const vehicleButtons = document.querySelectorAll(".vehicle-btn");
 
 vehicleButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -844,6 +848,12 @@ function renderFaults() {
   document.getElementById("count-high").textContent = `${high} High`;
   document.getElementById("count-medium").textContent = `${medium} Medium`;
   document.getElementById("count-low").textContent = `${low} Low`;
+
+  const criticalCount = dtcDatabase.filter((f) => f.severity >= 9).length;
+  const badge = document.getElementById("service-alert-badge");
+  if (badge) {
+    badge.textContent = criticalCount > 0 ? `${criticalCount} Critical` : "";
+  }
 }
 
 // ── Store & Forward — Local Fault Log ──

@@ -24,14 +24,20 @@
         </div>
         <div class="vehicle-selector">
           <button class="vehicle-btn active" data-vehicle="ice">
-            <span class="vehicle-icon">⛽</span>
+            <img
+              src="assets/gasoline.png"
+              style="height: 100px; width: 100px; object-fit: contain"
+            />
             <div class="vehicle-btn-info">
               <span class="vehicle-name">Nexon Petrol</span>
               <span class="vehicle-plate">KA-01-AB-1234</span>
             </div>
           </button>
           <button class="vehicle-btn" data-vehicle="bev">
-            <span class="vehicle-icon">⚡</span>
+            <img
+              src="assets/EV.png"
+              style="height: 100px; width: 100px; object-fit: contain"
+            />
             <div class="vehicle-btn-info">
               <span class="vehicle-name">Nexon EV Max</span>
               <span class="vehicle-plate">KA-01-CD-5678</span>
@@ -403,7 +409,9 @@
     <div class="modal-overlay active" id="login-modal">
       <div class="modal-box login-box">
         <div class="login-header">
-          <div class="login-icon">🚗</div>
+          <div class="login-icon">
+            <img src="assets/car.png" alt="Vehicle" style="height: 80px" />
+          </div>
           <h2>Vehicle Health Monitor</h2>
           <p>Sign in to access your vehicle diagnostics</p>
         </div>
@@ -423,12 +431,18 @@
           <label>Select Vehicle</label>
           <div class="login-vehicles">
             <div class="login-vehicle-card active" data-login-vehicle="ice">
-              <span>⛽</span>
+              <img
+                src="assets/gasoline.png"
+                style="height: 36px; width: 36px; object-fit: contain"
+              />
               <span>Nexon Petrol</span>
               <span class="vehicle-plate">KA-01-AB-1234</span>
             </div>
             <div class="login-vehicle-card" data-login-vehicle="bev">
-              <span>⚡</span>
+              <img
+                src="assets/EV.png"
+                style="height: 36px; width: 36px; object-fit: contain"
+              />
               <span>Nexon EV Max</span>
               <span class="vehicle-plate">KA-01-CD-5678</span>
             </div>
