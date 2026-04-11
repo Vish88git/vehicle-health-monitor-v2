@@ -449,7 +449,10 @@ const chatSend = document.getElementById("chat-send");
 function addMessage(role, text) {
   const message = document.createElement("div");
   message.classList.add("chat-message", role);
-  message.innerHTML = `<div class="message-bubble">${text}</div>`;
+  const formatted = text
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\n/g, "<br/>");
+  message.innerHTML = `<div class="message-bubble">${formatted}</div>`;
   chatWindow.appendChild(message);
   chatWindow.scrollTop = chatWindow.scrollHeight;
 }
