@@ -31,7 +31,7 @@ body {
 header {
   background-color: var(--bg-secondary);
   border-bottom: 1px solid var(--border);
-  padding: 160px 32px;
+  padding: 16px 32px;
 }
 
 header h1 {
@@ -61,8 +61,8 @@ nav {
   background: none;
   border: none;
   color: var(--text-secondary);
-  padding: 16px 24px;
-  font-size: 1.5rem;
+  padding: 14px 24px;
+  font-size: 1.2rem;
   cursor: pointer;
   border-bottom: 3px solid transparent;
   transition: all 0.2s ease;
@@ -104,12 +104,12 @@ main {
   background-color: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 24px 16px;
+  padding: 16px 12px;
   text-align: center;
 }
 
 .gauge-label {
-  font-size: 1rem;
+  font-size: 0.85rem;
   color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -117,7 +117,7 @@ main {
 }
 
 .gauge-value {
-  font-size: 2.4rem;
+  font-size: 1.8rem;
   font-weight: 700;
   color: var(--accent);
   margin-top: 12px;
