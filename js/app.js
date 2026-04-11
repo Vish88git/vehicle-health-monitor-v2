@@ -485,7 +485,7 @@ async function sendMessage() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message: userText, vehicle: currentVehicle }),
-
+    });
     const data = await response.json();
     removeTypingIndicator();
     addMessage("assistant", data.reply);
