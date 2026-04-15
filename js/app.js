@@ -345,65 +345,59 @@ function generateTelemetry() {
 }
 
 // ── Update Dashboard ──
-// ── Update Dashboard ──
-function updateDashboard() {
-  if (currentVehicle === "ice") {
-    const data = generateICETelemetry();
-    updateGauge(rpmGauge, data.rpm, 8000);
-    updateGauge(speedGauge, data.speed, 220);
-    updateGauge(tempGauge, data.temp, 130);
-    updateGauge(loadGauge, data.load, 100);
-    updateGauge(iatGauge, data.iat, 60);
-    updateGauge(fuelGauge, data.fuel, 100);
-    updateGauge(afrGauge, data.afr * 100, 150);
-    updateGauge(cmvGauge, data.cmv, 15);
+async function updateDashboard() {
+  const vehicleId =
+    currentVehicle === "ice" ? "KA-01-AB-1234" : "KA-01-CD-5678";
 
-    document.getElementById("val-rpm").innerHTML =
-      `${data.rpm} <span>rpm</span>`;
-    document.getElementById("val-speed").innerHTML =
-      `${data.speed} <span>km/h</span>`;
-    document.getElementById("val-temp").innerHTML =
-      `${data.temp} <span>°C</span>`;
-    document.getElementById("val-load").innerHTML =
-      `${data.load} <span>%</span>`;
-    document.getElementById("val-iat").innerHTML =
-      `${data.iat} <span>°C</span>`;
-    document.getElementById("val-fuel").innerHTML =
-      `${data.fuel} <span>%</span>`;
-    document.getElementById("val-afr").innerHTML = `${data.afr} <span>λ</span>`;
-    document.getElementById("val-cmv").innerHTML = `${data.cmv} <span>V</span>`;
-  } else {
-    const data = generateBEVTelemetry();
-    updateGauge(socGauge, data.soc, 100);
-    updateGauge(sohGauge, data.soh, 100);
-    updateGauge(bevSpeedGauge, data.bevSpeed, 200);
-    updateGauge(battTempGauge, data.battTemp, 60);
-    updateGauge(torqueGauge, data.torque, 300);
-    updateGauge(motorTempGauge, data.motorTemp, 120);
-    updateGauge(regenGauge, data.regen, 50);
-    updateGauge(hvGauge, data.hv, 420);
-    updateGauge(auxGauge, data.aux, 15);
-    updateGauge(insGauge, data.ins, 1500);
+  try {
+    const response = await fetch(`/api/telemetry?vehicleId=${vehicleId}`);
+    const data = await response.json();
 
-    document.getElementById("val-soc").innerHTML = `${data.soc} <span>%</span>`;
-    document.getElementById("val-soh").innerHTML = `${data.soh} <span>%</span>`;
-    document.getElementById("val-bev-speed").innerHTML =
-      `${data.bevSpeed} <span>km/h</span>`;
-    document.getElementById("val-batt-temp").innerHTML =
-      `${data.battTemp} <span>°C</span>`;
-    document.getElementById("val-torque").innerHTML =
-      `${data.torque} <span>Nm</span>`;
-    document.getElementById("val-motor-temp").innerHTML =
-      `${data.motorTemp} <span>°C</span>`;
-    document.getElementById("val-regen").innerHTML =
-      `${data.regen} <span>kW</span>`;
-    document.getElementById("val-hv").innerHTML = `${data.hv} <span>V</span>`;
-    document.getElementById("val-aux").innerHTML = `${data.aux} <span>V</span>`;
-    document.getElementById("val-ins").innerHTML =
-      `${data.ins} <span>kΩ</span>`;
+    if (currentVehicle === "ice") {
+      updateGauge(rpmGauge, data.rpm, 8000);
+      updateGauge(speedGauge, data.speed, 220);
+      updateGauge(tempGauge, data.coolantTemp, 130);
+      updateGauge(loadGauge, data.engineLoad, 100);
+      updateGauge(fuelGauge, data.fuelLevel, 100);
+      updateGauge(afrGauge, data.afr * 100, 150);
+
+      document.getElementById("val-rpm").innerHTML =
+        `${data.rpm} <span>rpm</span>`;
+      document.getElementById("val-speed").innerHTML =
+        `${data.speed} <span>km/h</span>`;
+      document.getElementById("val-temp").innerHTML =
+        `${data.coolantTemp} <span>°C</span>`;
+      document.getElementById("val-load").innerHTML =
+        `${data.engineLoad} <span>%</span>`;
+      document.getElementById("val-fuel").innerHTML =
+        `${data.fuelLevel} <span>%</span>`;
+      document.getElementById("val-afr").innerHTML =
+        `${data.afr} <span>λ</span>`;
+    } else {
+      updateGauge(socGauge, data.soc, 100);
+      updateGauge(bevSpeedGauge, data.speed, 200);
+      updateGauge(battTempGauge, data.batteryPackTemp, 60);
+      updateGauge(torqueGauge, data.motorTorque, 300);
+      updateGauge(motorTempGauge, data.motorTemp, 120);
+      updateGauge(hvGauge, data.hvPackVoltage, 420);
+
+      document.getElementById("val-soc").innerHTML =
+        `${data.soc} <span>%</span>`;
+      document.getElementById("val-bev-speed").innerHTML =
+        `${data.speed} <span>km/h</span>`;
+      document.getElementById("val-batt-temp").innerHTML =
+        `${data.batteryPackTemp} <span>°C</span>`;
+      document.getElementById("val-torque").innerHTML =
+        `${data.motorTorque} <span>Nm</span>`;
+      document.getElementById("val-motor-temp").innerHTML =
+        `${data.motorTemp} <span>°C</span>`;
+      document.getElementById("val-hv").innerHTML =
+        `${data.hvPackVoltage} <span>V</span>`;
+    }
+  } catch (error) {
+    console.error("Failed to fetch telemetry:", error);
   }
 }
-
 // ── Vehicle Switching ──
 
 vehicleButtons.forEach((btn) => {
@@ -439,7 +433,7 @@ document.getElementById("scan-btn").addEventListener("click", () => {
 
 // ── Start Simulation ──
 updateDashboard();
-setInterval(updateDashboard, 1500);
+setInterval(updateDashboard, 3000);
 
 // ── AI Assistant ──
 const chatWindow = document.getElementById("chat-window");
