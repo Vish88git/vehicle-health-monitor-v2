@@ -344,6 +344,47 @@ function generateTelemetry() {
     : generateBEVTelemetry();
 }
 
+async function postTelemetryUpdate() {
+  const vehicleId =
+    currentVehicle === "ice" ? "KA-01-AB-1234" : "KA-01-CD-5678";
+
+  const iceUpdate = {
+    rpm: Math.floor(Math.random() * 2000) + 1500,
+    speed: Math.floor(Math.random() * 60) + 60,
+    coolantTemp: Math.floor(Math.random() * 15) + 85,
+    engineLoad: Math.floor(Math.random() * 30) + 50,
+    fuelLevel: Math.floor(Math.random() * 20) + 40,
+    afr: parseFloat((Math.random() * 0.3 + 13.5).toFixed(1)),
+    iat: Math.floor(Math.random() * 10) + 30,
+    cmv: parseFloat((Math.random() * 1 + 13.2).toFixed(1)),
+  };
+
+  const bevUpdate = {
+    soc: Math.floor(Math.random() * 20) + 70,
+    speed: Math.floor(Math.random() * 40) + 40,
+    batteryPackTemp: Math.floor(Math.random() * 10) + 25,
+    motorTorque: Math.floor(Math.random() * 80) + 100,
+    hvPackVoltage: Math.floor(Math.random() * 30) + 380,
+    motorTemp: Math.floor(Math.random() * 15) + 35,
+    soh: Math.floor(Math.random() * 5) + 90,
+    regen: parseFloat((Math.random() * 20).toFixed(1)),
+    aux: parseFloat((Math.random() * 1 + 13).toFixed(1)),
+    ins: Math.floor(Math.random() * 200) + 1000,
+  };
+
+  const payload = currentVehicle === "ice" ? iceUpdate : bevUpdate;
+
+  try {
+    await fetch(`/api/telemetry?vehicleId=${vehicleId}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  } catch (error) {
+    console.error("Failed to post telemetry update:", error);
+  }
+}
+
 // ── Update Dashboard ──
 async function updateDashboard() {
   const vehicleId =
@@ -360,6 +401,8 @@ async function updateDashboard() {
       updateGauge(loadGauge, data.engineLoad, 100);
       updateGauge(fuelGauge, data.fuelLevel, 100);
       updateGauge(afrGauge, data.afr * 100, 150);
+      updateGauge(iatGauge, data.iat, 60);
+      updateGauge(cmvGauge, data.cmv, 15);
 
       document.getElementById("val-rpm").innerHTML =
         `${data.rpm} <span>rpm</span>`;
@@ -373,6 +416,10 @@ async function updateDashboard() {
         `${data.fuelLevel} <span>%</span>`;
       document.getElementById("val-afr").innerHTML =
         `${data.afr} <span>λ</span>`;
+      document.getElementById("val-iat").innerHTML =
+        `${data.iat} <span>°C</span>`;
+      document.getElementById("val-cmv").innerHTML =
+        `${data.cmv} <span>V</span>`;
     } else {
       updateGauge(socGauge, data.soc, 100);
       updateGauge(bevSpeedGauge, data.speed, 200);
@@ -380,6 +427,10 @@ async function updateDashboard() {
       updateGauge(torqueGauge, data.motorTorque, 300);
       updateGauge(motorTempGauge, data.motorTemp, 120);
       updateGauge(hvGauge, data.hvPackVoltage, 420);
+      updateGauge(sohGauge, data.soh, 100);
+      updateGauge(regenGauge, data.regen, 50);
+      updateGauge(auxGauge, data.aux, 15);
+      updateGauge(insGauge, data.ins, 1500);
 
       document.getElementById("val-soc").innerHTML =
         `${data.soc} <span>%</span>`;
@@ -393,6 +444,14 @@ async function updateDashboard() {
         `${data.motorTemp} <span>°C</span>`;
       document.getElementById("val-hv").innerHTML =
         `${data.hvPackVoltage} <span>V</span>`;
+      document.getElementById("val-soh").innerHTML =
+        `${data.soh} <span>%</span>`;
+      document.getElementById("val-regen").innerHTML =
+        `${data.regen} <span>kW</span>`;
+      document.getElementById("val-aux").innerHTML =
+        `${data.aux} <span>V</span>`;
+      document.getElementById("val-ins").innerHTML =
+        `${data.ins} <span>kΩ</span>`;
     }
   } catch (error) {
     console.error("Failed to fetch telemetry:", error);
@@ -433,7 +492,10 @@ document.getElementById("scan-btn").addEventListener("click", () => {
 
 // ── Start Simulation ──
 updateDashboard();
-setInterval(updateDashboard, 3000);
+setInterval(async () => {
+  await postTelemetryUpdate();
+  await updateDashboard();
+}, 3000);
 
 // ── AI Assistant ──
 const chatWindow = document.getElementById("chat-window");
